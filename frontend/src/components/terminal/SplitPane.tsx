@@ -104,11 +104,8 @@ const DropIndicator: React.FC<DropIndicatorProps> = ({ direction }) => {
         }}
       />
       
-      {/* Corner brackets - larger and more prominent */}
-      <div className="absolute top-2 left-2 w-6 h-6 border-l-2 border-t-2 border-primary rounded-tl-sm opacity-80" />
-      <div className="absolute top-2 right-2 w-6 h-6 border-r-2 border-t-2 border-primary rounded-tr-sm opacity-80" />
-      <div className="absolute bottom-2 left-2 w-6 h-6 border-l-2 border-b-2 border-primary rounded-bl-sm opacity-80" />
-      <div className="absolute bottom-2 right-2 w-6 h-6 border-r-2 border-b-2 border-primary rounded-br-sm opacity-80" />
+      {/* Drop frame: one full dashed border instead of corner brackets */}
+      <div className="absolute inset-2 rounded-[var(--r-md)] border border-dashed border-primary/70" />
 
       {/* Centered drop zone label with enhanced styling */}
       <div className="absolute inset-0 flex items-center justify-center">
@@ -116,8 +113,7 @@ const DropIndicator: React.FC<DropIndicatorProps> = ({ direction }) => {
           className={clsx(
             'absolute bg-primary text-background px-4 py-2 rounded-lg shadow-2xl shadow-primary/40',
             'font-semibold text-sm tracking-wide',
-            'border-2 border-primary/70',
-            'animate-pulse',
+            'border border-primary/70',
             labelPosition[direction]
           )}
         >

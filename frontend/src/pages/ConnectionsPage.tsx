@@ -23,6 +23,9 @@ import { ConnectionFlowModal } from '../components/connections/ConnectionFlowMod
 import type { AuthMethod } from '../components/connections/ConnectionFlowModal';
 import { ConnectionCard } from '../components/connections/ConnectionCard';
 import { DeleteConfirmModal } from '../components/connections/DeleteConfirmModal';
+import { PageHeader } from '../components/ui/PageHeader';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Button } from '../components/ui/Button';
 import type { SSHConnection } from '../types';
 import { encryptPassword, encryptPrivateKey, decryptPassword, decryptPrivateKey, encryptDataWithKeyphrase, decryptDataWithKeyphrase } from '../lib/encryption/crypto';
 import { useAuthStore } from '../store/authStore';
@@ -1161,7 +1164,7 @@ export const ConnectionsPage: React.FC = () => {
 
   return (
     <div
-      className="p-6 space-y-6 relative select-none"
+      className="space-y-6 relative select-none"
       ref={containerRef}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
@@ -1169,110 +1172,66 @@ export const ConnectionsPage: React.FC = () => {
       onMouseLeave={handleMouseUp}
       style={{ userSelect: isDragging ? 'none' : 'auto' }}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text-primary flex items-center gap-3">
-            <Server className="w-7 h-7 text-primary" />
-            SSH Connections
-          </h1>
-          <p className="text-text-muted text-sm mt-1">
-            Manage and organize your SSH connection configurations
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowQuickConnect(true)}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-all border border-primary/30"
-            title="Quick SSH connection"
-          >
-            <Zap className="w-4 h-4" />
-            Quick Connect
-          </button>
-          <button
-            onClick={handleImport}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-background-lighter rounded-lg text-text-secondary hover:text-text-primary hover:bg-background transition-all"
-          >
-            <Upload className="w-4 h-4" />
-            Import
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={connections.length === 0}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-background-lighter rounded-lg text-text-secondary hover:text-text-primary hover:bg-background transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            title={selectedConnectionIds.size > 0 ? `Export ${selectedConnectionIds.size} selected connection(s)` : 'Export all connections'}
-          >
-            <Download className="w-4 h-4" />
-            Export
-            {selectedConnectionIds.size > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 text-xs bg-primary/20 text-primary rounded">
-                {selectedConnectionIds.size}
-              </span>
-            )}
-          </button>
-          {selectedConnectionIds.size > 0 && (
-            <button
-              onClick={handleBulkDelete}
-              className="flex items-center gap-2 px-3 py-2 text-sm bg-danger/10 text-danger rounded-lg hover:bg-danger/20 transition-all border border-danger/30"
-              title={`Delete ${selectedConnectionIds.size} selected connection(s)`}
+      <PageHeader
+        title="Connections"
+        description="Double-click a host to open a shell. Ctrl-click to select several."
+        actions={
+          <>
+            <Button variant="ghost" size="sm" leftIcon={<Zap className="h-4 w-4" />} onClick={() => setShowQuickConnect(true)} title="Quick SSH connection">
+              Quick connect
+            </Button>
+            <Button variant="ghost" size="sm" leftIcon={<Upload className="h-4 w-4" />} onClick={handleImport}>Import</Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={<Download className="h-4 w-4" />}
+              onClick={handleExport}
+              disabled={connections.length === 0}
+              title={selectedConnectionIds.size > 0 ? `Export ${selectedConnectionIds.size} selected connection(s)` : 'Export all connections'}
             >
-              <Trash2 className="w-4 h-4" />
-              Delete
-              <span className="ml-1 px-1.5 py-0.5 text-xs bg-danger/20 text-danger rounded">
-                {selectedConnectionIds.size}
-              </span>
-            </button>
-          )}
-          <button
-            onClick={() => handleOpenModal()}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-primary text-background font-medium rounded-lg hover:bg-primary-dark transition-all shadow-lg shadow-primary/20"
-          >
-            <Plus className="w-4 h-4" />
-            Add Connection
-          </button>
-        </div>
-      </div>
+              Export{selectedConnectionIds.size > 0 ? ` (${selectedConnectionIds.size})` : ''}
+            </Button>
+            {selectedConnectionIds.size > 0 && (
+              <Button variant="danger" size="sm" leftIcon={<Trash2 className="h-4 w-4" />} onClick={handleBulkDelete}>
+                Delete {selectedConnectionIds.size}
+              </Button>
+            )}
+            <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => handleOpenModal()}>Add connection</Button>
+          </>
+        }
+      />
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search connections..."
-          className="w-full pl-10 pr-4 py-2.5 bg-background-light border border-border rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-primary transition-colors"
+          placeholder="Filter by name, host, user or tag"
+          className="h-10 w-full rounded-[var(--r-md)] border border-border bg-[var(--color-background)] pl-9 pr-3 text-sm text-text-primary shadow-[0_1px_2px_rgb(0_0_0/0.25)_inset] transition-[border-color,box-shadow] duration-150 placeholder:text-text-muted hover:border-[var(--hair-strong)] focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_22%,transparent)]"
         />
       </div>
 
       {/* Connections Grid */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <div key={i} className="skeleton h-[92px] rounded-[var(--r-lg)]" />)}
         </div>
       ) : filteredConnections.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-full bg-background-lighter flex items-center justify-center mb-4">
-            <Server className="w-8 h-8 text-text-muted" />
-          </div>
-          <h3 className="text-lg font-medium text-text-primary mb-2">
-            {searchQuery ? 'No connections found' : 'No connections yet'}
-          </h3>
-          <p className="text-text-muted text-sm max-w-sm">
-            {searchQuery
-              ? 'Try adjusting your search query'
-              : 'Add your first SSH connection to get started'}
-          </p>
-          {!searchQuery && (
-            <button
-              onClick={() => handleOpenModal()}
-              className="mt-4 flex items-center gap-2 px-4 py-2 text-sm bg-primary text-background font-medium rounded-lg hover:bg-primary-dark transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              Add your first connection
-            </button>
-          )}
-        </div>
+        <EmptyState
+          icon={<Server className="h-5 w-5" />}
+          title={searchQuery ? `No hosts match “${searchQuery}”` : 'Your vault has no hosts yet'}
+          description={searchQuery ? 'Check the spelling, or search by host, username or tag.' : 'Add a host by hand, import from your OpenSSH config, or press Quick connect for a one-off session.'}
+          action={
+            !searchQuery && (
+              <div className="flex items-center gap-2">
+                <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => handleOpenModal()}>Add your first host</Button>
+                <Button variant="secondary" leftIcon={<Upload className="h-4 w-4" />} onClick={handleImport}>Import</Button>
+              </div>
+            )
+          }
+        />
       ) : (() => {
         // Split connections into favorites and regular
         const favorites = filteredConnections.filter(conn => conn.isFavorite);
@@ -1284,11 +1243,11 @@ export const ConnectionsPage: React.FC = () => {
             {favorites.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 text-warning fill-warning" />
-                  <h2 className="text-sm font-semibold text-text-primary">Favorites</h2>
-                  <span className="text-xs text-text-muted">({favorites.length})</span>
+                  <Star className="w-3.5 h-3.5 text-warning fill-warning" />
+                  <h2 className="text-sm font-medium text-text-primary">Pinned</h2>
+                  <span className="text-xs text-text-muted tnum">{favorites.length}</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
                   {favorites.map((conn) => (
                     <div
                       key={conn.id}
@@ -1319,11 +1278,11 @@ export const ConnectionsPage: React.FC = () => {
               <div className="space-y-3">
                 {favorites.length > 0 && (
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-semibold text-text-primary">All Connections</h2>
-                    <span className="text-xs text-text-muted">({regular.length})</span>
+                    <h2 className="text-sm font-medium text-text-primary">All hosts</h2>
+                    <span className="text-xs text-text-muted tnum">{regular.length}</span>
                   </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
                   {regular.map((conn) => (
                     <div
                       key={conn.id}
@@ -1354,8 +1313,8 @@ export const ConnectionsPage: React.FC = () => {
 
       {/* Connection Status Overlay */}
       {connectingState.connectionId && (
-        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-background-light border border-border rounded-xl p-8 max-w-md w-full text-center space-y-6 shadow-2xl animate-fade-in-scale">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-[3px] z-50 flex items-center justify-center p-4">
+          <div className="panel border-[var(--hair-strong)] rounded-[var(--r-xl)] p-8 max-w-md w-full text-center space-y-6 shadow-pop animate-fade-in-scale">
             <div className="relative transition-all duration-500 ease-out">
               {connectingState.error ? (
                 // Error state - show warning icon with smooth transition
@@ -1419,28 +1378,28 @@ export const ConnectionsPage: React.FC = () => {
                 <div className="flex gap-3 justify-center" style={{ animation: 'fadeInUp 0.5s ease-out 0.4s both' }}>
                   <button
                     onClick={handleDismissError}
-                    className="px-4 py-2 text-sm bg-background-lighter text-text-secondary hover:text-text-primary rounded-lg transition-all duration-200 hover:scale-105 active:scale-95"
+                    className="px-4 py-2 text-sm bg-background-lighter text-text-secondary hover:text-text-primary rounded-lg transition-all duration-200"
                   >
                     Dismiss
                   </button>
                   <button
                     onClick={handleRetryConnection}
-                    className="px-4 py-2 text-sm bg-primary text-background font-medium rounded-lg hover:bg-primary-dark transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg shadow-primary/20"
+                    className="px-4 py-2 text-sm bg-primary text-background font-medium rounded-lg hover:bg-primary-dark transition-all duration-200 "
                   >
                     Retry Connection
                   </button>
                 </div>
               ) : connectingState.isRetrying ? (
                 <div className="flex items-center justify-center gap-1" style={{ animation: 'fadeInUp 0.5s ease-out 0.4s both' }}>
-                  <span className="w-2 h-2 bg-warning rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-2 h-2 bg-warning rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-2 h-2 bg-warning rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="w-2 h-2 bg-warning rounded-full animate-dot-wave" style={{ animationDelay: '0ms' }} />
+                  <span className="w-2 h-2 bg-warning rounded-full animate-dot-wave" style={{ animationDelay: '150ms' }} />
+                  <span className="w-2 h-2 bg-warning rounded-full animate-dot-wave" style={{ animationDelay: '300ms' }} />
                 </div>
               ) : (
                 <div className="flex items-center justify-center gap-1" style={{ animation: 'fadeInUp 0.5s ease-out 0.4s both' }}>
-                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <span className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <span className="w-2 h-2 bg-primary rounded-full animate-dot-wave" style={{ animationDelay: '0ms' }} />
+                  <span className="w-2 h-2 bg-primary rounded-full animate-dot-wave" style={{ animationDelay: '150ms' }} />
+                  <span className="w-2 h-2 bg-primary rounded-full animate-dot-wave" style={{ animationDelay: '300ms' }} />
                 </div>
               )}
 

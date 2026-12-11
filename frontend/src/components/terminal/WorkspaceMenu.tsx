@@ -80,7 +80,7 @@ export const WorkspaceMenu: React.FC<WorkspaceMenuProps> = ({ onOpenManager }) =
       {/* Dropdown Menu */}
       {isOpen && (
         <div
-          className="absolute top-full left-0 mt-1 w-80 bg-background border border-border rounded-lg shadow-2xl z-50 overflow-hidden"
+          className="absolute top-full left-0 mt-1 w-80 animate-rise bg-[var(--panel)] border border-[var(--hair-strong)] rounded-[var(--r-xl)] shadow-pop z-50 overflow-hidden"
           style={{ '--wails-draggable': 'no-drag' } as React.CSSProperties}
         >
           {/* Header */}

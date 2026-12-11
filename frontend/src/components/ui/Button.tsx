@@ -12,57 +12,39 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    {
-      className,
-      variant = 'primary',
-      size = 'md',
-      isLoading = false,
-      leftIcon,
-      rightIcon,
-      children,
-      disabled,
-      ...props
-    },
+    { className, variant = 'primary', size = 'md', isLoading = false, leftIcon, rightIcon, children, disabled, ...props },
     ref
   ) => {
-    const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-background disabled:opacity-50 disabled:pointer-events-none hover:scale-105 active:scale-95';
-    
+    const base =
+      'relative inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap select-none ' +
+      'rounded-[var(--r-md)] transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-expo ' +
+      'active:translate-y-px disabled:opacity-45 disabled:pointer-events-none';
+
     const variants = {
-      primary: 'bg-primary text-white hover:bg-primary-dark focus:ring-primary',
-      secondary: 'bg-secondary text-white hover:bg-secondary-dark focus:ring-secondary',
-      danger: 'bg-danger text-white hover:bg-danger-dark focus:ring-danger',
-      ghost: 'bg-transparent text-text-secondary hover:bg-background-light focus:ring-text-muted',
+      // Accent fill with a top sheen so it reads as a physical key
+      primary:
+        'bg-primary text-[color:var(--color-background)] shadow-[0_1px_0_rgb(255_255_255/0.28)_inset,0_1px_2px_rgb(0_0_0/0.35)] ' +
+        'hover:bg-primary-light',
+      secondary:
+        'bg-[var(--raised)] text-text-primary border border-[var(--hair-strong)] shadow-e1 hover:border-primary/50',
+      danger:
+        'bg-danger/12 text-danger border border-danger/35 hover:bg-danger hover:text-white hover:border-danger',
+      ghost: 'bg-transparent text-text-secondary hover:bg-[var(--wash)] hover:text-text-primary',
     };
 
     const sizes = {
-      sm: 'px-3 py-1.5 text-sm',
-      md: 'px-4 py-2 text-base',
-      lg: 'px-6 py-3 text-lg',
+      sm: 'h-8 px-3 text-[13px]',
+      md: 'h-9 px-4 text-sm',
+      lg: 'h-11 px-5 text-[15px]',
     };
 
     return (
-      <button
-        ref={ref}
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
-        disabled={disabled || isLoading}
-        {...props}
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            {children}
-          </>
-        ) : (
-          <>
-            {leftIcon && <span className="mr-2">{leftIcon}</span>}
-            {children}
-            {rightIcon && <span className="ml-2">{rightIcon}</span>}
-          </>
-        )}
+      <button ref={ref} className={cn(base, variants[variant], sizes[size], className)} disabled={disabled || isLoading} {...props}>
+        {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : leftIcon && <span className="-ml-0.5 flex">{leftIcon}</span>}
+        {children}
+        {!isLoading && rightIcon && <span className="-mr-0.5 flex">{rightIcon}</span>}
       </button>
     );
   }
 );
-
 Button.displayName = 'Button';
-

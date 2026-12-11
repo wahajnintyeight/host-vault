@@ -1,135 +1,76 @@
-import React, { useState } from 'react';
-import { Check, Palette, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Check } from 'lucide-react';
 import { useUserConfigStore } from '../../store/userConfigStore';
 import { useAppStore } from '../../store/appStore';
 import { themes, type ThemeName, applyTheme } from '../../lib/themes';
-import { Card } from './Card';
 import { cn } from '../../lib/utils';
+
+/** Each swatch is a miniature of the real shell, painted in that theme's own tokens. */
+const MiniShell: React.FC<{ name: ThemeName }> = ({ name }) => {
+  const c = themes[name].colors;
+  return (
+    <div className="flex h-[78px] gap-1 rounded-lg p-1.5" style={{ background: c.background.DEFAULT }} aria-hidden>
+      <div className="flex w-4 flex-col gap-1 pt-0.5">
+        <span className="h-1.5 w-full rounded-sm" style={{ background: c.primary.DEFAULT }} />
+        <span className="h-1.5 w-full rounded-sm" style={{ background: c.border, opacity: 0.8 }} />
+        <span className="h-1.5 w-full rounded-sm" style={{ background: c.border, opacity: 0.8 }} />
+      </div>
+      <div className="flex flex-1 flex-col gap-1 rounded-md p-1.5" style={{ background: c.background.light, border: `1px solid ${c.border}` }}>
+        <span className="h-1.5 w-8 rounded-sm" style={{ background: c.text.primary, opacity: 0.85 }} />
+        <span className="h-1 w-12 rounded-sm" style={{ background: c.text.muted, opacity: 0.7 }} />
+        <div className="mt-auto flex items-center gap-1">
+          <span className="h-3 w-6 rounded-[3px]" style={{ background: c.primary.DEFAULT }} />
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.success.DEFAULT }} />
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.warning.DEFAULT }} />
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.danger.DEFAULT }} />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const ThemePicker: React.FC = () => {
   const { config, updateConfig } = useUserConfigStore();
   const { addToast } = useAppStore();
   const currentTheme = config.theme;
-  const [isChanging, setIsChanging] = useState(false);
 
-  const handleThemeSelect = (themeName: ThemeName) => {
-    if (themeName === currentTheme || isChanging) return;
-    
-    setIsChanging(true);
-    
-    // Apply theme immediately for instant feedback
-    applyTheme(themeName);
-    
-    // Update config (this will save to localStorage automatically)
-    updateConfig({ theme: themeName });
-    
-    // Show toast notification
-    addToast({
-      type: 'success',
-      title: 'Theme Changed',
-      message: `Switched to ${themes[themeName].displayName} theme`,
-      duration: 2000,
-    });
-    
-    // Reset changing state after transition
-    setTimeout(() => {
-      setIsChanging(false);
-    }, 300);
+  const select = (name: ThemeName) => {
+    if (name === currentTheme) return;
+    applyTheme(name);
+    updateConfig({ theme: name });
+    addToast({ type: 'success', title: `${themes[name].displayName} applied`, duration: 1800 });
   };
 
   return (
-    <Card className="w-full">
-      <div className="space-y-4">
-        <div className="flex items-center gap-2 mb-4">
-          <Palette size={20} className="text-primary" />
-          <h3 className="text-lg font-semibold text-text-primary">Choose Theme</h3>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-          {Object.values(themes).map((theme) => {
-            const isSelected = currentTheme === theme.name;
-            
-            return (
-              <button
-                key={theme.name}
-                onClick={() => handleThemeSelect(theme.name)}
-                disabled={isChanging}
-                className={cn(
-                  'relative p-3 rounded-lg border-2 transition-all duration-300',
-                  'hover:scale-105 hover:shadow-lg active:scale-95',
-                  'text-left group cursor-pointer',
-                  'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background',
-                  isSelected
-                    ? 'border-primary bg-primary/10 shadow-md shadow-primary/20'
-                    : 'border-border bg-background-light hover:border-primary/50 hover:bg-background-lighter',
-                  isChanging && 'opacity-50 cursor-wait'
-                )}
-                title={theme.description}
-              >
-                {isSelected && (
-                  <div className="absolute top-1.5 right-1.5 animate-in fade-in zoom-in duration-200">
-                    <div className="bg-primary rounded-full p-0.5 shadow-lg">
-                      <Check size={12} className="text-white" />
-                    </div>
-                  </div>
-                )}
-                {!isSelected && (
-                  <div className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Sparkles size={12} className="text-primary" />
-                  </div>
-                )}
-
-                {/* Compact Theme Preview */}
-                <div className="mb-2 space-y-1.5">
-                  <div
-                    className="h-8 rounded-md"
-                    style={{ backgroundColor: theme.colors.background.DEFAULT }}
-                  >
-                    <div className="flex gap-1 p-1.5">
-                      <div
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: theme.colors.primary.DEFAULT }}
-                      />
-                      <div
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: theme.colors.secondary.DEFAULT }}
-                      />
-                      <div
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: theme.colors.success.DEFAULT }}
-                      />
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    <div
-                      className="h-4 flex-1 rounded"
-                      style={{ backgroundColor: theme.colors.primary.DEFAULT }}
-                    />
-                    <div
-                      className="h-4 flex-1 rounded"
-                      style={{ backgroundColor: theme.colors.secondary.DEFAULT }}
-                    />
-                    <div
-                      className="h-4 flex-1 rounded"
-                      style={{ backgroundColor: theme.colors.success.DEFAULT }}
-                    />
-                    <div
-                      className="h-4 flex-1 rounded"
-                      style={{ backgroundColor: theme.colors.warning.DEFAULT }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-sm text-text-primary mb-0.5">{theme.displayName}</h4>
-                  <p className="text-xs text-text-muted line-clamp-1">{theme.description}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </Card>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+      {Object.values(themes).map((theme) => {
+        const selected = currentTheme === theme.name;
+        return (
+          <button
+            key={theme.name}
+            onClick={() => select(theme.name)}
+            aria-pressed={selected}
+            title={theme.description}
+            className={cn(
+              'group relative rounded-[var(--r-lg)] border p-2 text-left transition-[border-color,background-color,transform] duration-200 ease-expo hover:-translate-y-px',
+              selected ? 'border-primary bg-primary/[0.07]' : 'border-[var(--hair)] bg-[var(--panel)] hover:border-[var(--hair-strong)]'
+            )}
+          >
+            <MiniShell name={theme.name} />
+            <div className="flex items-center justify-between px-1 pb-0.5 pt-2.5">
+              <div className="min-w-0">
+                <h4 className="truncate text-[13px] font-medium text-text-primary">{theme.displayName}</h4>
+                <p className="truncate text-[11px] text-text-muted">{theme.description}</p>
+              </div>
+              {selected && (
+                <span className="ml-2 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-primary text-[color:var(--color-background)]">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
   );
 };
-

@@ -343,3 +343,166 @@
     display: none;
   }
 }
+/* ==========================================================================
+   Host Vault design language — "Instrument"
+   One quiet neutral canvas floating on a darker frame, hairline edges,
+   layered elevation, a single sans (Geist) with tabular figures.
+   Everything derives from the active theme's --color-* tokens.
+   ========================================================================== */
+:root {
+  --font-ui: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  /* Surface model: frame (--color-background) < canvas < panel < raised */
+  --canvas: color-mix(in srgb, var(--color-background-light) 58%, var(--color-background));
+  --panel: color-mix(in srgb, var(--color-background-light) 88%, var(--color-background-lighter));
+  --raised: var(--color-background-lighter);
+  --hair: color-mix(in srgb, var(--color-border) 62%, transparent);
+  --hair-strong: color-mix(in srgb, var(--color-border) 100%, var(--color-text-muted) 18%);
+  --sheen: rgb(255 255 255 / 0.05);
+
+  /* Elevation: offset + soft blur, never a halo */
+  --e1: 0 1px 0 var(--sheen) inset, 0 1px 2px rgb(0 0 0 / 0.22);
+  --e2: 0 1px 0 var(--sheen) inset, 0 2px 4px rgb(0 0 0 / 0.18), 0 8px 20px -6px rgb(0 0 0 / 0.35);
+  --e3: 0 1px 0 var(--sheen) inset, 0 4px 8px rgb(0 0 0 / 0.2), 0 18px 40px -10px rgb(0 0 0 / 0.5);
+  --e-pop: 0 1px 0 var(--sheen) inset, 0 8px 16px rgb(0 0 0 / 0.28), 0 32px 64px -12px rgb(0 0 0 / 0.6);
+
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html, body, #root { height: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-feature-settings: 'cv11', 'ss01', 'tnum' 0;
+  -webkit-font-smoothing: antialiased;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  letter-spacing: -0.006em;
+}
+.tnum, .font-mono, table { font-variant-numeric: tabular-nums; }
+code, kbd, pre, .font-mono { font-family: var(--font-code); letter-spacing: 0; }
+
+/* Focus: one ring, everywhere, keyboard only */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+
+/* Surfaces */
+.canvas {
+  background: var(--canvas);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-xl);
+  box-shadow: var(--e1);
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e1);
+}
+.panel-quiet {
+  background: color-mix(in srgb, var(--color-background-light) 70%, transparent);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-lg);
+}
+.hairline-b { border-bottom: 1px solid var(--hair); }
+.hairline-t { border-top: 1px solid var(--hair); }
+
+/* Spotlight: a soft pool of the accent follows the pointer across a tile */
+.spot { position: relative; isolation: isolate; }
+.spot::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--color-primary) 13%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+  pointer-events: none;
+}
+.spot:hover::before { opacity: 1; }
+.spot:hover { border-color: color-mix(in srgb, var(--color-primary) 38%, var(--color-border)); }
+
+/* Keycap */
+.kbd {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 5px;
+  font: 500 11px/1 var(--font-code);
+  color: var(--color-text-secondary);
+  background: var(--raised);
+  border: 1px solid var(--hair-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+/* Live status dot with a soft ping */
+.status-dot { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--dot, var(--color-success)); }
+.status-dot.live::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--dot, var(--color-success));
+  animation: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Eyebrow-free section label */
+.label-sm { font-size: 11px; font-weight: 550; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); }
+
+/* Selection tinted from the accent */
+.selectable::selection, input::selection, textarea::selection {
+  background: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  color: var(--color-text-primary);
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, var(--panel) 0%, var(--raised) 50%, var(--panel) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Theme switch: crossfade surfaces instead of snapping */
+.theme-fade, .theme-fade * { transition: background-color 280ms var(--ease), border-color 280ms var(--ease), color 200ms var(--ease) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+@keyframes toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Theme-neutral washes: derive from the text color so hovers read on light and dark themes */
+:root {
+  --wash: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+  --wash-strong: color-mix(in srgb, var(--color-text-primary) 13%, transparent);
+  --sink: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+}
+
+/* Legacy rounded-* utilities inherit the new radius scale */
+:root, .dark { --radius: 0.625rem; }
+
+/* ---- Shell dragging (Wails): the titlebar drags the window, anything interactive never does.
+   --wails-draggable is an inherited custom property, so every control must opt out explicitly. */
+.no-drag, button, input, textarea, select, a, label, [role='button'], [role='menu'], [role='dialog'], [data-tab] {
+  --wails-draggable: no-drag;
+}
+.drag-region { --wails-draggable: drag; }
+
+/* ---- Tabs: open and close are physical, not instant ---- */
+@keyframes tab-in {
+  from { opacity: 0; max-width: 0; transform: scale(0.88); }
+  to   { opacity: 1; max-width: 200px; transform: none; }
+}
+@keyframes tab-out {
+  from { opacity: 1; max-width: 200px; transform: none; }
+  to   { opacity: 0; max-width: 0; transform: scale(0.88); padding-left: 0; padding-right: 0; border-width: 0; }
+}
+.tab-in  { animation: tab-in 220ms var(--ease) both; overflow: hidden; }
+.tab-out { animation: tab-out 150ms cubic-bezier(0.4, 0, 1, 1) both; overflow: hidden; pointer-events: none; }

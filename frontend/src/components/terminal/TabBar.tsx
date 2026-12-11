@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   SortableContext,
   horizontalListSortingStrategy,
@@ -42,20 +42,35 @@ export const TabBar: React.FC<TabBarProps> = ({
   onSaveAsWorkspace,
   getSessionType,
 }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Keep the active tab (including a freshly opened one) in view
+  useEffect(() => {
+    if (!activeTabId) return;
+    scrollRef.current
+      ?.querySelector<HTMLElement>(`[data-tab-id="${activeTabId}"]`)
+      ?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+  }, [activeTabId, tabs.length]);
+
+  // Vertical wheel scrolls the strip sideways
+  const onWheel = (e: React.WheelEvent) => {
+    if (scrollRef.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) scrollRef.current.scrollLeft += e.deltaY;
+  };
+
   return (
     <div
-      className="flex items-center h-10 flex-shrink-0 bg-transparent relative z-20"
+      className="flex items-center h-full min-w-0 bg-transparent relative z-20"
       style={{ '--wails-draggable': 'no-drag' } as React.CSSProperties}
     >
       {/* Scrollable tab container */}
-      <div className="flex-1 overflow-x-auto overflow-y-hidden h-full  [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <div ref={scrollRef} onWheel={onWheel} className="flex-1 overflow-x-auto overflow-y-hidden h-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <SortableContext
           items={tabs.map((tab) => tab.id)}
           strategy={horizontalListSortingStrategy}
         >
-          <div className="flex min-w-min h-full">
+          <div className="flex min-w-min h-full items-center gap-1">
             {tabs.map((tab, index) => (
-              <div key={tab.id} className="group h-full">
+              <div key={tab.id} className="group flex items-center">
                 <Tab
                   tab={tab}
                   sessionType={getSessionType?.(tab.id)}
@@ -80,8 +95,7 @@ export const TabBar: React.FC<TabBarProps> = ({
       {/* New tab button */}
       <button
         onClick={onNewTab}
-        className="flex-shrink-0 p-1.5 mx-1 rounded transition-colors duration-150
-          hover:bg-background-lighter text-text-secondary hover:text-text-primary"
+        className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--r-md)] text-text-secondary transition-colors duration-150 hover:bg-[var(--wash)] hover:text-text-primary active:translate-y-px"
         aria-label="New tab"
         style={{ '--wails-draggable': 'no-drag' } as React.CSSProperties}
       >

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import { Card } from '../ui/Card';
+import { BrandMark } from '../layout/Sidebar';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/appStore';
 import { initiateGoogleOAuth, handleGoogleCallback } from '../../lib/api/auth';
@@ -79,63 +79,37 @@ export const LoginForm: React.FC = () => {
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <div className="space-y-6">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-text-primary mb-2">Welcome to Host Vault</h2>
-          <p className="text-text-secondary">Sign in to manage your SSH connections</p>
+    <div className="animate-rise relative w-full max-w-[400px] rounded-[var(--r-xl)] border border-[var(--hair-strong)] bg-[var(--panel)] p-8 shadow-pop">
+      <div className="mb-7">
+        <BrandMark size={40} />
+        <h2 className="mt-5 text-2xl font-semibold tracking-[-0.022em] text-text-primary">Open your vault</h2>
+        <p className="mt-1.5 text-sm text-text-secondary">Sign in to sync hosts across devices, or work locally as a guest.</p>
+      </div>
+
+      {error && (
+        <div className="mb-4 rounded-[var(--r-md)] border border-danger/40 bg-danger/10 p-3" role="alert">
+          <p className="text-[13px] text-danger">{error}</p>
         </div>
+      )}
 
-        {error && (
-          <div className="p-3 bg-danger/20 border border-danger rounded-md">
-            <p className="text-sm text-danger">{error}</p>
-          </div>
-        )}
-
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full"
-          onClick={handleGoogleLogin}
-          isLoading={isLoading}
-          leftIcon={<Chrome size={20} />}
-        >
+      <div className="space-y-3">
+        <Button variant="primary" size="lg" className="w-full" onClick={handleGoogleLogin} isLoading={isLoading} leftIcon={<Chrome size={18} />}>
           Continue with Google
         </Button>
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-700"></div>
-          </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-background-light text-gray-400">OR</span>
-          </div>
+        <div className="flex items-center gap-3 py-1 text-xs text-text-muted">
+          <span className="h-px flex-1 bg-[var(--hair)]" />or<span className="h-px flex-1 bg-[var(--hair)]" />
         </div>
 
-        <Button
-          variant="secondary"
-          size="lg"
-          className="w-full"
-          onClick={handleGuestMode}
-          leftIcon={<User size={20} />}
-        >
-          Continue as Guest
+        <Button variant="secondary" size="lg" className="w-full" onClick={handleGuestMode} leftIcon={<User size={18} />}>
+          Continue as guest
         </Button>
-
-        <div className="p-3 bg-primary/20 border border-primary rounded-md">
-          <p className="text-xs text-text-secondary">
-            <strong className="text-primary">Guest Mode:</strong> Use all features locally without cloud sync. 
-            Your data stays on this device only.
-          </p>
-        </div>
-
-        <div className="text-center text-sm text-text-muted">
-          <p>
-            By continuing, you agree to our Terms of Service and Privacy Policy
-          </p>
-        </div>
       </div>
-    </Card>
+
+      <p className="mt-5 text-[13px] leading-relaxed text-text-muted">
+        <span className="font-medium text-text-secondary">Guest vaults stay on this device.</span> Every feature works except cloud sync.
+      </p>
+      <p className="mt-6 text-xs text-text-muted">By continuing you agree to the Terms of Service and Privacy Policy.</p>
+    </div>
   );
 };
-

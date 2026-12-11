@@ -29,6 +29,9 @@ import { ShowSaveFileDialog, ShowOpenFileDialog, WriteFile, ReadFile, WriteToTer
 const isWailsAvailable = (): boolean => {
   return typeof window !== 'undefined' && window.go?.main?.App;
 };
+import { PageHeader } from '../components/ui/PageHeader';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Button } from '../components/ui/Button';
 
 export const CommandsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -166,88 +169,48 @@ export const CommandsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text-primary flex items-center gap-3">
-            <Code2 className="w-7 h-7 text-primary" />
-            Commands
-          </h1>
-          <p className="text-text-muted text-sm mt-1">
-            Save and manage your frequently used terminal commands
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleImport}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-background-lighter rounded-lg text-text-secondary hover:text-text-primary hover:bg-background transition-all"
-          >
-            <Upload className="w-4 h-4" />
-            Import
-          </button>
-          <button
-            onClick={handleExport}
-            disabled={snippets.length === 0}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-background-lighter rounded-lg text-text-secondary hover:text-text-primary hover:bg-background transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-          <button
-            onClick={() => { setEditingCommand(null); setFormData({ name: '', command: '', description: '' }); setIsAddModalOpen(true); }}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-primary text-background font-medium rounded-lg hover:bg-primary-dark transition-all shadow-lg shadow-primary/20"
-          >
-            <Plus className="w-4 h-4" />
-            Add Command
-          </button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Commands"
+        description="Reusable snippets. Run one in the active terminal or copy it."
+        actions={
+          <>
+            <Button variant="ghost" size="sm" leftIcon={<Upload className="w-4 h-4" />} onClick={handleImport}>Import</Button>
+            <Button variant="ghost" size="sm" leftIcon={<Download className="w-4 h-4" />} onClick={handleExport} disabled={snippets.length === 0}>Export</Button>
+            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={() => { setEditingCommand(null); setFormData({ name: '', command: '', description: '' }); setIsAddModalOpen(true); }}>
+              Add command
+            </Button>
+          </>
+        }
+      />
 
-      {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search commands..."
-          className="w-full pl-10 pr-4 py-2.5 bg-background-light border border-border rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-primary transition-colors"
+          placeholder="Filter by name, command or description"
+          className="h-10 w-full rounded-[var(--r-md)] border border-border bg-[var(--color-background)] pl-9 pr-3 text-sm text-text-primary shadow-[0_1px_2px_rgb(0_0_0/0.25)_inset] transition-[border-color,box-shadow] duration-150 placeholder:text-text-muted hover:border-[var(--hair-strong)] focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-primary)_22%,transparent)]"
         />
       </div>
 
       {/* Commands Grid */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => <div key={i} className="skeleton h-[150px] rounded-[var(--r-lg)]" />)}
         </div>
       ) : filteredCommands.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div className="w-16 h-16 rounded-full bg-background-lighter flex items-center justify-center mb-4">
-            <Code2 className="w-8 h-8 text-text-muted" />
-          </div>
-          <h3 className="text-lg font-medium text-text-primary mb-2">
-            {searchQuery ? 'No commands found' : 'No commands yet'}
-          </h3>
-          <p className="text-text-muted text-sm max-w-sm">
-            {searchQuery
-              ? 'Try adjusting your search query'
-              : 'Save your frequently used terminal commands for quick access'}
-          </p>
-          {!searchQuery && (
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="mt-4 flex items-center gap-2 px-4 py-2 text-sm bg-primary text-background font-medium rounded-lg hover:bg-primary-dark transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              Add your first command
-            </button>
-          )}
-        </div>
+        <EmptyState
+          icon={<Code2 className="h-5 w-5" />}
+          title={searchQuery ? `No commands match “${searchQuery}”` : 'No commands saved yet'}
+          description={searchQuery ? 'Try a different word from the name, command or description.' : 'Save the one-liners you retype: log tails, restarts, disk checks. Run them in any terminal tab.'}
+          action={!searchQuery && <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => setIsAddModalOpen(true)}>Add your first command</Button>}
+        />
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <SortableContext items={searchQuery ? filteredCommands.map(c => c.id) : snippets.map(c => c.id)} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {(searchQuery ? filteredCommands : snippets).map((cmd) => (
                 <SortableCommandCard
                   key={cmd.id}
@@ -282,8 +245,8 @@ export const CommandsPage: React.FC = () => {
 
       {/* Add/Edit Modal */}
       {isAddModalOpen && createPortal(
-        <div className="fixed inset-0 z-[1000] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-background-light border border-border rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
+        <div className="fixed inset-0 z-[1000] bg-black/55 backdrop-blur-[3px] flex items-center justify-center p-4">
+          <div className="animate-rise bg-[var(--panel)] border border-[var(--hair-strong)] rounded-[var(--r-xl)] shadow-pop w-full max-w-lg mx-4 overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <h2 className="text-lg font-semibold text-text-primary">
                 {editingCommand ? 'Edit Command' : 'Add New Command'}
@@ -372,7 +335,7 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, onEdit, onDelete, on
   };
 
   return (
-    <div className="group bg-background-light border border-border rounded-xl p-4 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-200">
+    <div className="group panel p-4 transition-[border-color,transform] duration-200 ease-expo hover:-translate-y-px hover:border-[var(--hair-strong)]">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-start gap-2 flex-1 min-w-0">
           {isDraggable && dragHandleProps && (
@@ -405,8 +368,8 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, onEdit, onDelete, on
         </div>
       </div>
 
-      <div className="bg-background rounded-lg p-3 mb-3 border border-border/50">
-        <code className="text-sm text-primary font-mono break-all line-clamp-2">{command.command}</code>
+      <div className="mb-3 rounded-[var(--r-md)] border border-[var(--hair)] bg-[var(--color-background)] p-3">
+        <code className="line-clamp-2 break-all text-[13px] text-text-primary"><span className="mr-2 select-none text-primary">$</span>{command.command}</code>
       </div>
 
       <div className="flex items-center justify-between">
@@ -417,15 +380,15 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, onEdit, onDelete, on
         <div className="flex items-center gap-1">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg bg-background-lighter text-text-secondary hover:text-text-primary hover:bg-background transition-colors"
+            className="flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs text-text-secondary transition-colors hover:bg-[var(--wash)] hover:text-text-primary"
             title="Copy to clipboard"
           >
             {showCopied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
-            {showCopied ? 'Copied!' : 'Copy'}
+            {showCopied ? 'Copied' : 'Copy'}
           </button>
           <button
             onClick={onRun}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            className="flex h-7 items-center gap-1.5 rounded-md bg-primary/15 px-2.5 text-xs font-medium text-primary transition-colors hover:bg-primary/25"
             title="Run in terminal"
           >
             <Terminal className="w-3 h-3" />

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Palette, Settings as SettingsIcon, Shield, Bell, Database, User } from 'lucide-react';
-import { Card } from '../components/ui/Card';
+import { EmptyState } from '../components/ui/EmptyState';
 import { ThemePicker } from '../components/ui/ThemePicker';
 import { cn } from '../lib/utils';
 
@@ -54,128 +54,52 @@ const sections: Section[] = [
 
 export const SettingsPage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<SettingsSection>('appearance');
-
-  const renderSectionContent = () => {
-    switch (activeSection) {
-      case 'appearance':
-        return (
-          <div className="space-y-6 w-full">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Appearance</h2>
-              <p className="text-text-secondary">Customize the look and feel of Host Vault</p>
-            </div>
-            <ThemePicker />
-          </div>
-        );
-      case 'general':
-        return (
-          <div className="space-y-6 w-full">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">General Settings</h2>
-              <p className="text-text-secondary">Configure general application preferences</p>
-            </div>
-            <Card>
-              <p className="text-text-secondary text-center py-8">General settings coming soon...</p>
-            </Card>
-          </div>
-        );
-      case 'security':
-        return (
-          <div className="space-y-6 w-full">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Security</h2>
-              <p className="text-text-secondary">Manage security and privacy settings</p>
-            </div>
-            <Card>
-              <p className="text-text-secondary text-center py-8">Security settings coming soon...</p>
-            </Card>
-          </div>
-        );
-      case 'notifications':
-        return (
-          <div className="space-y-6 w-full">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Notifications</h2>
-              <p className="text-text-secondary">Configure notification preferences</p>
-            </div>
-            <Card>
-              <p className="text-text-secondary text-center py-8">Notification settings coming soon...</p>
-            </Card>
-          </div>
-        );
-      case 'data':
-        return (
-          <div className="space-y-6 w-full">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Data Management</h2>
-              <p className="text-text-secondary">Backup, export, and manage your data</p>
-            </div>
-            <Card>
-              <p className="text-text-secondary text-center py-8">Data management settings coming soon...</p>
-            </Card>
-          </div>
-        );
-      case 'account':
-        return (
-          <div className="space-y-6 w-full">
-            <div className="text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Account</h2>
-              <p className="text-text-secondary">Manage your account and profile</p>
-            </div>
-            <Card>
-              <p className="text-text-secondary text-center py-8">Account settings coming soon...</p>
-            </Card>
-          </div>
-        );
-      default:
-        return null;
-    }
-  };
+  const current = sections.find((s) => s.id === activeSection)!;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 h-full w-full">
-      {/* Sidebar Navigation */}
-      <aside className="w-full lg:w-64 flex-shrink-0 lg:sticky lg:top-0 lg:self-start">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-text-primary mb-2">Settings</h1>
-          <p className="text-sm text-text-muted">Customize your Host Vault experience</p>
-        </div>
-        <nav className="space-y-1">
+    <div className="flex w-full flex-col gap-8 lg:flex-row">
+      <aside className="w-full flex-shrink-0 lg:sticky lg:top-0 lg:w-60 lg:self-start">
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.022em] text-text-primary">Settings</h1>
+        <nav className="mt-5 flex gap-1 overflow-x-auto lg:flex-col" aria-label="Settings sections">
           {sections.map((section) => {
             const isActive = activeSection === section.id;
             return (
               <button
                 key={section.id}
                 onClick={() => setActiveSection(section.id)}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200',
-                  'text-left group',
+                  'flex h-9 flex-shrink-0 items-center gap-3 rounded-[var(--r-md)] border px-3 text-left text-[13.5px] font-medium transition-colors duration-150',
                   isActive
-                    ? 'bg-primary/10 text-primary font-semibold'
-                    : 'text-text-secondary hover:bg-background-light hover:text-text-primary',
-                  'hover:scale-[1.02] active:scale-[0.98]'
+                    ? 'border-[var(--hair)] bg-[var(--panel)] text-text-primary shadow-e1'
+                    : 'border-transparent text-text-secondary hover:bg-[var(--wash)] hover:text-text-primary'
                 )}
               >
-                <span className={cn('flex-shrink-0', isActive && 'text-primary')}>
-                  {section.icon}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium">{section.label}</div>
-                  <div className="text-xs text-text-muted mt-0.5 hidden lg:block">{section.description}</div>
-                </div>
+                <span className={cn('flex-shrink-0', isActive ? 'text-primary' : 'text-text-muted')}>{section.icon}</span>
+                {section.label}
               </button>
             );
           })}
         </nav>
       </aside>
 
-      {/* Main Content - Centered */}
-      <main className="flex-1 min-w-0 overflow-y-auto flex items-start justify-center">
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0">
-          {renderSectionContent()}
+      <section className="min-w-0 flex-1 space-y-6" key={activeSection}>
+        <div className="animate-fade-in-up">
+          <h2 className="text-xl font-semibold tracking-[-0.018em] text-text-primary">{current.label}</h2>
+          <p className="mt-1 text-sm text-text-muted">{current.description}</p>
         </div>
-      </main>
+        <div className="animate-fade-in-up">
+          {activeSection === 'appearance' ? (
+            <ThemePicker />
+          ) : (
+            <EmptyState
+              icon={current.icon}
+              title={`${current.label} settings are on the way`}
+              description="This section isn't built yet. Appearance is fully available now."
+            />
+          )}
+        </div>
+      </section>
     </div>
   );
 };
-

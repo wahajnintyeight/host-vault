@@ -315,14 +315,14 @@ export const TerminalDndProvider: React.FC<{ children: ReactNode }> = ({ childre
 
       <DragOverlay dropAnimation={dropAnimation} style={{ pointerEvents: 'none' }}>
         {activeDragTab ? (
-          <div className="flex items-center gap-2 px-4 py-2 bg-background-light border border-primary/50 rounded-lg shadow-2xl opacity-90 scale-105 pointer-events-none">
-            <span className="text-text-primary font-medium pointer-events-none">
+          <div className="flex h-8 items-center gap-2 rounded-[var(--r-md)] border border-primary/60 bg-[var(--panel)] px-3 shadow-pop pointer-events-none">
+            <span className="text-[13px] text-text-primary font-medium pointer-events-none">
               {activeDragTab.title}
             </span>
           </div>
         ) : activeDragPane ? (
-          <div className="flex items-center gap-2 px-4 py-2 bg-background-light border border-primary/50 rounded-lg shadow-2xl opacity-90 scale-105 pointer-events-none">
-            <span className="text-text-primary font-medium pointer-events-none">
+          <div className="flex h-8 items-center gap-2 rounded-[var(--r-md)] border border-primary/60 bg-[var(--panel)] px-3 shadow-pop pointer-events-none">
+            <span className="text-[13px] text-text-primary font-medium pointer-events-none">
               {activeDragPane.title}
             </span>
           </div>

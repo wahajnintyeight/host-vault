@@ -46,6 +46,8 @@ export default {
         border: {
           DEFAULT: 'var(--color-border)',
         },
+        info: 'var(--color-info, var(--color-primary))',
+        canvas: 'var(--canvas)',
       },
       borderRadius: {
         xl: "calc(var(--radius) + 4px)",
@@ -54,9 +56,53 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["var(--font-ui)"],
         serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        mono: ["var(--font-code)"],
+      },
+      boxShadow: {
+        e1: "var(--e1)",
+        e2: "var(--e2)",
+        e3: "var(--e3)",
+        pop: "var(--e-pop)",
+      },
+      transitionTimingFunction: {
+        expo: "cubic-bezier(0.16, 1, 0.3, 1)",
+        spring: "cubic-bezier(0.34, 1.4, 0.64, 1)",
+      },
+      keyframes: {
+        "dot-wave": {
+          "0%, 100%": { opacity: "0.25" },
+          "50%": { opacity: "1" },
+        },
+        rise: {
+          "0%": { opacity: "0", transform: "translateY(8px) scale(0.985)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        "fade-in-scale": {
+          "0%": { opacity: "0", transform: "scale(0.96)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        "fade-in-up": {
+          "0%": { opacity: "0", transform: "translateY(6px)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+        "ping-soft": {
+          "0%": { transform: "scale(1)", opacity: "0.55" },
+          "80%, 100%": { transform: "scale(2.6)", opacity: "0" },
+        },
+        toast: {
+          "0%": { opacity: "0", transform: "translateX(16px)" },
+          "100%": { opacity: "1", transform: "none" },
+        },
+      },
+      animation: {
+        "dot-wave": "dot-wave 1.2s ease-in-out infinite",
+        rise: "rise 260ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "fade-in-scale": "fade-in-scale 220ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "fade-in-up": "fade-in-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "ping-soft": "ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite",
+        toast: "toast 320ms cubic-bezier(0.16, 1, 0.3, 1) both",
       },
     },
   },

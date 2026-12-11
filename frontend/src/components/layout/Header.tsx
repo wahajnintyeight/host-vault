@@ -1,9 +1,15 @@
-import React, { useState } from 'react';
-import { Menu, Terminal } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { PanelLeft, TerminalSquare, Search } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUserConfigStore } from '../../store/userConfigStore';
 import { WindowControls } from './WindowControls';
 import { UserMenu } from '../ui/UserMenu';
+import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Kbd } from '../ui/Kbd';
+import { useAppStore } from '../../store/appStore';
+import { OPEN_PALETTE_EVENT } from './CommandPalette';
 import { WindowMaximize } from '../../../wailsjs/go/main/App';
 import { ROUTES } from '../../lib/constants';
 import { TabBar } from '../terminal/TabBar';
@@ -15,6 +21,7 @@ import {
 
 export const Header: React.FC = () => {
   const { updateConfig, config } = useUserConfigStore();
+  const { addToast } = useAppStore();
   const navigate = useNavigate();
   const location = useLocation();
   const [showSaveDialog, setShowSaveDialog] = useState(false);
@@ -37,13 +44,36 @@ export const Header: React.FC = () => {
 
   const isTerminalPage = location.pathname === ROUTES.TERMINAL;
 
+  // Tab shortcuts use Shift so they never collide with shell keys (Ctrl+W, Ctrl+T)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      const key = e.key.toLowerCase();
+      const idx = tabs.findIndex((t) => t.id === activeTabId);
+      if (e.shiftKey && key === 't') {
+        e.preventDefault();
+        void handleNewTab();
+      } else if (e.shiftKey && key === 'w' && activeTabId) {
+        e.preventDefault();
+        removeTab(activeTabId);
+      } else if (key === 'tab' && tabs.length > 1) {
+        e.preventDefault();
+        const next = (idx + (e.shiftKey ? -1 : 1) + tabs.length) % tabs.length;
+        handleTabSelect(tabs[next].id);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabs, activeTabId, isTerminalPage]);
+
   const toggleSidebar = () => {
     updateConfig({ sidebarOpen: !config.sidebarOpen });
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
     // Only trigger on the header itself, not on interactive elements
-    if ((e.target as HTMLElement).closest('.no-drag')) return;
+    if ((e.target as HTMLElement).closest('.no-drag, [data-tab], button, input, textarea, [role="menu"]')) return;
     
     if (typeof window !== 'undefined' && window.go && window.go.main && window.go.main.App) {
       WindowMaximize().catch(() => {});
@@ -111,8 +141,7 @@ export const Header: React.FC = () => {
     setSaveWorkspaceName('');
     setSaveWorkspaceDescription('');
     
-    // Show success message
-    alert('Workspace saved successfully!');
+    addToast({ type: 'success', title: 'Workspace saved', message: 'Find it on the dashboard or in the command palette.', duration: 2500 });
   };
   
   const getSessionType = (tabId: string) => {
@@ -153,124 +182,103 @@ export const Header: React.FC = () => {
 
   return (
     <header
-      className="h-12 bg-background-light flex items-center justify-between px-4 titlebar"
+      className="flex h-12 flex-shrink-0 items-center gap-2 px-2 titlebar"
       style={{ '--wails-draggable': 'drag' } as React.CSSProperties}
       onDoubleClick={handleDoubleClick}
     >
-      {/* Left section */}
-      <div className="flex items-center gap-3 flex-1 titlebar min-w-0">
-        {/* Sidebar toggle */}
-        <div className="flex items-center gap-2 no-drag flex-shrink-0">
-          <button
-            onClick={toggleSidebar}
-            className="p-1.5 hover:bg-background rounded-lg transition-all duration-200 hover:scale-105 active:scale-95"
-          >
-            <Menu size={18} className="text-text-secondary" />
-          </button>
-        </div>
-
-        {/* Separator */}
-        <div className="h-5 w-px bg-border/50 flex-shrink-0" />
-
-        {/* Terminal tabs - always visible */}
-        <div 
-          className="flex-1 min-w-0 overflow-hidden h-full flex items-center gap-2"
-          style={{ '--wails-draggable': 'drag' } as React.CSSProperties}
+      {/* Sidebar toggle appears here only when the rail is hidden */}
+      {!config.sidebarOpen && (
+        <button
+          onClick={toggleSidebar}
+          aria-label="Show sidebar"
+          className="no-drag flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--r-md)] text-text-secondary transition-colors hover:bg-[var(--wash)] hover:text-text-primary"
         >
-          {tabs.length > 0 && (
-            <TabBar
-              tabs={tabs}
-              activeTabId={isTerminalPage ? activeTabId : null}
-              onTabActivate={handleTabSelect}
-              onTabClose={handleTabClose}
-              onTabRename={handleTabRename}
-              onTabReorder={handleTabReorder}
-              onTabDuplicate={handleTabDuplicate}
-              onNewTab={handleNewTab}
-              onCloseOthers={handleCloseOthers}
-              onCloseRight={handleCloseRight}
-              onCloseAll={handleCloseAll}
-              onSaveAsWorkspace={handleSaveAsWorkspace}
-              getSessionType={getSessionType}
-            />
-          )}
-          {/* Show "Open Terminal" button only when no local terminals are open */}
-          {!hasLocalTerminal && (
-            <button
-              onClick={handleOpenTerminal}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium
-                text-text-secondary hover:text-text-primary
-                hover:bg-background rounded transition-colors duration-150
-                flex-shrink-0"
-              title="Open Terminal"
-            >
-              <Terminal size={14} />
-              <span>Open Terminal</span>
-            </button>
-          )}
-        </div>
+          <PanelLeft size={17} />
+        </button>
+      )}
+
+      {/* Terminal tabs */}
+      <div
+        className="flex h-full min-w-0 flex-1 items-center gap-1"
+        style={{ '--wails-draggable': 'drag' } as React.CSSProperties}
+      >
+        {tabs.length > 0 && (
+          <TabBar
+            tabs={tabs}
+            activeTabId={isTerminalPage ? activeTabId : null}
+            onTabActivate={handleTabSelect}
+            onTabClose={handleTabClose}
+            onTabRename={handleTabRename}
+            onTabReorder={handleTabReorder}
+            onTabDuplicate={handleTabDuplicate}
+            onNewTab={handleNewTab}
+            onCloseOthers={handleCloseOthers}
+            onCloseRight={handleCloseRight}
+            onCloseAll={handleCloseAll}
+            onSaveAsWorkspace={handleSaveAsWorkspace}
+            getSessionType={getSessionType}
+          />
+        )}
+        {!hasLocalTerminal && (
+          <button
+            onClick={handleOpenTerminal}
+            className="no-drag flex h-8 flex-shrink-0 items-center gap-2 rounded-[var(--r-md)] px-3 text-[13px] font-medium text-text-secondary transition-colors hover:bg-[var(--wash)] hover:text-text-primary"
+            title="Open a local terminal"
+          >
+            <TerminalSquare size={15} />
+            <span>Open terminal</span>
+          </button>
+        )}
       </div>
 
-      {/* Right section - non-draggable controls */}
-      <div className="flex items-center gap-2 no-drag flex-shrink-0">
+      {/* Command palette trigger */}
+      <button
+        onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+        className="no-drag group hidden h-8 w-[268px] flex-shrink-0 items-center gap-2 rounded-[var(--r-md)] border border-[var(--hair)] bg-[var(--sink)] px-2.5 text-[13px] text-text-muted transition-colors hover:border-[var(--hair-strong)] hover:text-text-secondary lg:flex"
+      >
+        <Search size={14} />
+        <span className="flex-1 text-left">Search or jump to…</span>
+        <Kbd>Ctrl</Kbd><Kbd>K</Kbd>
+      </button>
+
+      <div className="no-drag flex flex-shrink-0 items-center gap-1">
         <UserMenu />
         <WindowControls />
       </div>
 
-      {/* Save Workspace Dialog */}
-      {showSaveDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-          <div className="bg-background border border-border rounded-lg shadow-2xl w-full max-w-md p-6">
-            <h3 className="text-lg font-semibold text-text-primary mb-4">Save as Workspace</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-text-secondary mb-2">
-                  Workspace Name
-                </label>
-                <input
-                  type="text"
-                  value={saveWorkspaceName}
-                  onChange={(e) => setSaveWorkspaceName(e.target.value)}
-                  className="w-full px-3 py-2 bg-background-light border border-border rounded text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-                  placeholder="Enter workspace name"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-text-secondary mb-2">
-                  Description (optional)
-                </label>
-                <textarea
-                  value={saveWorkspaceDescription}
-                  onChange={(e) => setSaveWorkspaceDescription(e.target.value)}
-                  rows={3}
-                  className="w-full px-3 py-2 bg-background-light border border-border rounded text-text-primary focus:outline-none focus:ring-2 focus:ring-primary resize-none"
-                  placeholder="Enter description"
-                />
-              </div>
-              <div className="flex gap-3 justify-end">
-                <button
-                  onClick={() => {
-                    setShowSaveDialog(false);
-                    setSaveWorkspaceName('');
-                    setSaveWorkspaceDescription('');
-                  }}
-                  className="px-4 py-2 rounded bg-background-light text-text-primary hover:bg-background-hover transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSaveWorkspace}
-                  disabled={!saveWorkspaceName.trim()}
-                  className="px-4 py-2 rounded bg-primary text-background hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Save
-                </button>
-              </div>
-            </div>
+      <Modal
+        isOpen={showSaveDialog}
+        onClose={() => { setShowSaveDialog(false); setSaveWorkspaceName(''); setSaveWorkspaceDescription(''); }}
+        title="Save as workspace"
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setShowSaveDialog(false)}>Cancel</Button>
+            <Button onClick={handleSaveWorkspace} disabled={!saveWorkspaceName.trim()}>Save workspace</Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <Input
+            label="Name"
+            value={saveWorkspaceName}
+            onChange={(e) => setSaveWorkspaceName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSaveWorkspace()}
+            placeholder="e.g. Production debugging"
+            autoFocus
+          />
+          <div>
+            <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">Description <span className="text-text-muted">(optional)</span></label>
+            <textarea
+              value={saveWorkspaceDescription}
+              onChange={(e) => setSaveWorkspaceDescription(e.target.value)}
+              rows={3}
+              placeholder="What is this layout for?"
+              className="w-full resize-none rounded-[var(--r-md)] border border-border bg-[var(--color-background)] px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus:border-primary"
+            />
           </div>
         </div>
-      )}
+      </Modal>
     </header>
   );
 };

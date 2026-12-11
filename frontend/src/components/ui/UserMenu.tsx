@@ -40,24 +40,19 @@ export const UserMenu: React.FC = () => {
         <>
           <Menu.Button
             className={cn(
-              'flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200',
-              'hover:bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background-light',
-              open && 'bg-background'
+              'flex h-8 items-center gap-2 rounded-[var(--r-md)] pl-1 pr-2 transition-colors duration-150',
+              'hover:bg-[var(--wash)]',
+              open && 'bg-[var(--wash)]'
             )}
           >
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center ">
-              <span className="text-xs font-semibold text-primary">{getInitials()}</span>
+            <div className="flex h-6 w-6 items-center justify-center rounded-md border border-primary/30 bg-primary/15">
+              <span className="text-[10px] font-semibold text-primary">{getInitials()}</span>
             </div>
-            <div className="flex flex-col items-start">
-              <span className="text-sm font-medium text-text-primary leading-tight">
-                {user?.email?.split('@')[0] || 'Guest'}
-              </span>
-              <span className="text-xs text-text-muted leading-tight">
-                {isGuestMode ? 'Guest Mode' : user?.email?.split('@')[1]}
-              </span>
-            </div>
+            <span className="hidden text-[13px] font-medium text-text-primary md:block">
+              {user?.email?.split('@')[0] || 'Guest'}
+            </span>
             <ChevronDown
-              size={16}
+              size={14}
               className={cn(
                 'text-text-muted transition-transform duration-200',
                 open && 'rotate-180'
@@ -76,30 +71,28 @@ export const UserMenu: React.FC = () => {
           > */}
             <Menu.Items
               className={cn(
-                'absolute right-0 mt-2 w-56 origin-top-right rounded-lg',
-                'bg-background-light border border-border shadow-lg',
-                'ring-1 ring-black ring-opacity-5 focus:outline-none',
-                'z-50 overflow-hidden'
+                'animate-rise absolute right-0 mt-2 w-60 origin-top-right rounded-[var(--r-lg)]',
+                'border border-[var(--hair-strong)] bg-[var(--panel)] shadow-pop',
+                'focus:outline-none z-50 overflow-hidden'
               )}
             >
-              <div className="px-4 py-3 border-b border-border">
-                <p className="text-sm font-medium text-text-primary">
-                  {user?.email || 'Guest User'}
+              <div className="hairline-b px-4 py-3">
+                <p className="truncate text-[13px] font-medium text-text-primary">
+                  {user?.email || 'Guest user'}
                 </p>
               </div>
 
-              <div className="py-1">
+              <div className="p-1.5">
                 {isGuestMode ? (
                   <Menu.Item>
                     {({ active }) => (
                       <button
                         onClick={handleSignIn}
                         className={cn(
-                          'w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors',
+                          'w-full flex items-center gap-3 rounded-[var(--r-sm)] px-3 h-9 text-[13px] transition-colors',
                           active
-                            ? 'bg-background text-text-primary'
-                            : 'text-text-secondary',
-                          'hover:bg-background'
+                            ? 'bg-[var(--wash)] text-text-primary'
+                            : 'text-text-secondary'
                         )}
                       >
                         <User size={16} />
@@ -114,11 +107,10 @@ export const UserMenu: React.FC = () => {
                         <button
                           onClick={() => navigate(ROUTES.SETTINGS)}
                           className={cn(
-                            'w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors',
+                            'w-full flex items-center gap-3 rounded-[var(--r-sm)] px-3 h-9 text-[13px] transition-colors',
                             active
-                              ? 'bg-background text-text-primary'
-                              : 'text-text-secondary',
-                            'hover:bg-background'
+                              ? 'bg-[var(--wash)] text-text-primary'
+                              : 'text-text-secondary'
                           )}
                         >
                           <Settings size={16} />
@@ -126,13 +118,13 @@ export const UserMenu: React.FC = () => {
                         </button>
                       )}
                     </Menu.Item>
-                    <div className="my-1 border-t border-border" />
+                    <div className="my-1 hairline-t" />
                     <Menu.Item>
                       {({ active }) => (
                         <button
                           onClick={handleLogout}
                           className={cn(
-                            'w-full flex items-center gap-3 px-4 py-2 text-sm transition-colors',
+                            'w-full flex items-center gap-3 rounded-[var(--r-sm)] px-3 h-9 text-[13px] transition-colors',
                             active
                               ? 'bg-danger/10 text-danger'
                               : 'text-text-secondary',

@@ -200,8 +200,8 @@ export const ConnectionFlowModal: React.FC<ConnectionFlowModalProps> = ({
   const currentStepIndex = getStepIndex(currentStep);
 
   return createPortal(
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
-      <div className="bg-background-light border border-border rounded-xl shadow-2xl w-full max-w-lg">
+    <div className="fixed inset-0 bg-black/55 backdrop-blur-[3px] flex items-center justify-center z-[100] p-4">
+      <div className="animate-rise bg-[var(--panel)] border border-[var(--hair-strong)] rounded-[var(--r-xl)] shadow-pop w-full max-w-lg">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-3">

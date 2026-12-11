@@ -84,26 +84,24 @@ export const WindowControls: React.FC = () => {
   }
 
   return (
-    <div className="flex items-center h-8 gap-1">
+    <div className="flex items-center h-8 gap-0.5 ml-1">
       <button
         onClick={handleMinimize}
         className={cn(
-          'w-11 h-8 flex items-center justify-center rounded-md',
-          'hover:bg-background-light transition-all duration-200',
-          'text-text-muted hover:text-text-primary',
-          'hover:scale-110 active:scale-95'
+          'w-10 h-8 flex items-center justify-center rounded-[var(--r-md)]',
+          'hover:bg-[var(--wash)] transition-colors duration-150',
+          'text-text-muted hover:text-text-primary'
         )}
         title="Minimize"
       >
-        <Minus size={16} strokeWidth={2.5} />
+        <Minus size={15} strokeWidth={2} />
       </button>
       <button
         onClick={handleMaximize}
         className={cn(
-          'w-11 h-8 flex items-center justify-center rounded-md',
-          'hover:bg-background-light transition-all duration-200',
-          'text-text-muted hover:text-text-primary',
-          'hover:scale-110 active:scale-95'
+          'w-10 h-8 flex items-center justify-center rounded-[var(--r-md)]',
+          'hover:bg-[var(--wash)] transition-colors duration-150',
+          'text-text-muted hover:text-text-primary'
         )}
         title={isMaximized ? 'Restore Down' : 'Maximize'}
       >
@@ -116,14 +114,13 @@ export const WindowControls: React.FC = () => {
       <button
         onClick={handleClose}
         className={cn(
-          'w-11 h-8 flex items-center justify-center rounded-md',
-          'hover:bg-danger transition-all duration-200',
-          'text-text-muted hover:text-white',
-          'hover:scale-110 active:scale-95'
+          'w-10 h-8 flex items-center justify-center rounded-[var(--r-md)]',
+          'hover:bg-danger transition-colors duration-150',
+          'text-text-muted hover:text-white'
         )}
         title="Close"
       >
-        <X size={16} strokeWidth={2.5} />
+        <X size={15} strokeWidth={2} />
       </button>
     </div>
   );

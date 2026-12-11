@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Terminal, Server, X, GripVertical } from 'lucide-react';
+import { Terminal, Server, X } from 'lucide-react';
 import { TerminalTab, SessionType, TabAction } from '../../types/terminal';
 import { TerminalContextMenu } from './TerminalContextMenu';
+
+// Tabs we've already rendered: only brand-new tabs animate in, not every remount on navigation
+const seenTabIds = new Set<string>();
 
 interface TabProps {
   tab: TerminalTab;
@@ -40,6 +43,12 @@ export const Tab: React.FC<TabProps> = ({
   const [editedTitle, setEditedTitle] = useState(tab.title);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [closing, setClosing] = useState(false);
+  const [entering] = useState(() => !seenTabIds.has(tab.id));
+  useEffect(() => { seenTabIds.add(tab.id); }, [tab.id]);
+
+  // Play the exit animation first; the store removal happens when it ends
+  const requestClose = () => setClosing(true);
 
   const {
     attributes,
@@ -96,7 +105,16 @@ export const Tab: React.FC<TabProps> = ({
 
   const handleClose = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onClose();
+    requestClose();
+  };
+
+  // Middle-click closes, like every browser and terminal
+  const handleAuxClick = (e: React.MouseEvent) => {
+    if (e.button === 1) {
+      e.preventDefault();
+      e.stopPropagation();
+      requestClose();
+    }
   };
 
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -118,7 +136,7 @@ export const Tab: React.FC<TabProps> = ({
         onSaveAsWorkspace?.();
         break;
       case TabAction.Close:
-        onClose();
+        requestClose();
         break;
       case TabAction.CloseOthers:
         onCloseOthers?.();
@@ -145,13 +163,10 @@ export const Tab: React.FC<TabProps> = ({
       <div
         ref={setNodeRef}
         style={style}
-        className="flex items-center gap-2 px-3 h-10 min-w-fit max-w-[180px] opacity-0 scale-95 border-b-2 border-primary bg-background"
+        className="flex h-8 min-w-fit max-w-[180px] items-center gap-2 rounded-[var(--r-md)] border border-dashed border-[var(--hair-strong)] px-3 opacity-60"
       >
-        <GripVertical className="w-3.5 h-3.5 text-text-muted" />
-        <span className="text-primary flex-shrink-0">{getIcon()}</span>
-        <span className="flex-1 min-w-0 truncate text-sm font-medium text-text-primary">
-          {tab.title}
-        </span>
+        <span className="flex-shrink-0 text-text-muted">{getIcon()}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text-muted">{tab.title}</span>
       </div>
     );
   }
@@ -168,25 +183,24 @@ export const Tab: React.FC<TabProps> = ({
           '--wails-draggable': 'no-drag',
         } as React.CSSProperties}
         className={`
-          group flex items-center gap-2 px-3 h-10 min-w-fit max-w-[180px]
-          cursor-pointer transition-all duration-200 select-none whitespace-nowrap
-          border-b-2
+          group relative flex items-center gap-2 pl-2.5 pr-1.5 h-8 min-w-fit max-w-[200px]
+          cursor-pointer select-none whitespace-nowrap rounded-[var(--r-md)] border
+          ${closing ? 'tab-out' : entering ? 'tab-in' : ''}
+          transition-[background-color,border-color,color,box-shadow] duration-150
           ${isActive
-            ? 'border-primary bg-background text-text-primary'
-            : 'border-transparent bg-transparent text-text-secondary hover:text-text-primary hover:bg-background-light/40'
+            ? 'border-[var(--hair)] bg-[var(--canvas)] text-text-primary shadow-e1'
+            : 'border-transparent text-text-secondary hover:bg-[var(--wash)] hover:text-text-primary'
           }
         `}
+        data-tab
+        data-tab-id={tab.id}
         onClick={onActivate}
+        onMouseDown={(e) => { if (e.button === 1) e.preventDefault(); }}
+        onAuxClick={handleAuxClick}
+        onAnimationEnd={(e) => { if (closing && e.animationName === 'tab-out') onClose(); }}
         onDoubleClick={handleDoubleClick}
         onContextMenu={handleContextMenu}
       >
-        {/* Drag Handle - Visual affordance only */}
-        <div
-          className="flex-shrink-0 cursor-grab active:cursor-grabbing p-1 -ml-1 rounded hover:bg-background-lighter text-text-muted hover:text-text-primary transition-colors"
-        >
-          <GripVertical className="w-3.5 h-3.5" />
-        </div>
-
         <span className={`flex-shrink-0 ${isActive ? 'text-primary' : 'text-text-muted'}`}>
           {getIcon()}
         </span>
@@ -199,13 +213,13 @@ export const Tab: React.FC<TabProps> = ({
             onChange={(e) => setEditedTitle(e.target.value)}
             onBlur={handleSave}
             onKeyDown={handleKeyDown}
-            className="flex-1 min-w-0 bg-transparent text-text-primary text-sm font-medium outline-none border-b border-primary"
+            className="flex-1 min-w-0 bg-transparent text-text-primary text-[13px] font-medium outline-none border-b border-primary"
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
             style={{ '--wails-draggable': 'no-drag' } as React.CSSProperties}
           />
         ) : (
-          <span className="flex-1 min-w-0 truncate text-sm font-medium">
+          <span className="flex-1 min-w-0 truncate text-[13px] font-medium">
             {tab.title}
           </span>
         )}
@@ -214,14 +228,14 @@ export const Tab: React.FC<TabProps> = ({
           onClick={handleClose}
           onPointerDown={(e) => e.stopPropagation()}
           className={`
-            ml-1 p-1 rounded transition-all duration-150 flex-shrink-0
-            opacity-0 group-hover:opacity-100
-            ${isActive ? 'hover:bg-danger/10' : 'hover:bg-background-lighter'}
+            ml-0.5 p-1 rounded-md flex-shrink-0 transition-all duration-150
+            ${isActive ? 'opacity-70' : 'opacity-0'} group-hover:opacity-100
+            hover:bg-[var(--wash-strong)]
           `}
           aria-label="Close tab"
           style={{ '--wails-draggable': 'no-drag' } as React.CSSProperties}
         >
-          <X className={`w-3.5 h-3.5 ${isActive ? 'text-danger hover:text-danger' : 'text-text-muted hover:text-text-primary'}`} />
+          <X className="w-3 h-3 text-text-secondary" />
         </button>
       </div>
 
